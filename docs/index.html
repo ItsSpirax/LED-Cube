@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Controls a handmade 5 x 5 x 5 LED Cube over USB.">
+<title>LED Cube</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5'%3E%3Crect width='5' height='5' fill='%230b0c0e'/%3E%3Cg fill='%23ff3b30'%3E%3Ccircle cx='1.5' cy='.9' r='.4'/%3E%3Ccircle cx='3.5' cy='.9' r='.4'/%3E%3Ccircle cx='.7' cy='1.9' r='.4'/%3E%3Ccircle cx='1.6' cy='1.9' r='.4'/%3E%3Ccircle cx='2.5' cy='1.9' r='.4'/%3E%3Ccircle cx='3.4' cy='1.9' r='.4'/%3E%3Ccircle cx='4.3' cy='1.9' r='.4'/%3E%3Ccircle cx='1.6' cy='2.9' r='.4'/%3E%3Ccircle cx='2.5' cy='2.9' r='.4'/%3E%3Ccircle cx='3.4' cy='2.9' r='.4'/%3E%3Ccircle cx='2.5' cy='3.9' r='.4'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-link="off">
+<div class="app">
+  <section class="stage" aria-label="Preview">
+    <canvas id="view" tabindex="0" role="img" aria-label="3D picture of the cube. Arrow keys turn it, Enter presses its button."></canvas>
+    <h1><svg viewBox=".3 .5 4.4 3.8" aria-hidden="true"><path d="M1.1 0.9a.4.4 0 1 0 .8 0a.4.4 0 1 0-.8 0M3.1 0.9a.4.4 0 1 0 .8 0a.4.4 0 1 0-.8 0M0.3 1.9a.4.4 0 1 0 .8 0a.4.4 0 1 0-.8 0M1.2 1.9a.4.4 0 1 0 .8 0a.4.4 0 1 0-.8 0M2.1 1.9a.4.4 0 1 0 .8 0a.4.4 0 1 0-.8 0M3 1.9a.4.4 0 1 0 .8 0a.4.4 0 1 0-.8 0M3.9 1.9a.4.4 0 1 0 .8 0a.4.4 0 1 0-.8 0M1.2 2.9a.4.4 0 1 0 .8 0a.4.4 0 1 0-.8 0M2.1 2.9a.4.4 0 1 0 .8 0a.4.4 0 1 0-.8 0M3 2.9a.4.4 0 1 0 .8 0a.4.4 0 1 0-.8 0M2.1 3.9a.4.4 0 1 0 .8 0a.4.4 0 1 0-.8 0"/></svg>LED Cube</h1>
+    <p class="caption"><span id="shown"></span> <small id="shown-note"></small></p>
+    <p class="slow" id="slow" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 15.2 14H.8zM7.2 6v4h1.6V6zm0 5v1.5h1.6V11z" fill-rule="evenodd"/></svg>Less sharp: this device is busy or slow</p>
+    <button type="button" class="still" id="pause" aria-pressed="false">Pause</button>
+    <a class="source" href="https://github.com/ItsSpirax/LED-Cube" target="_blank" rel="noopener" aria-label="LED Cube on GitHub, opens in a new tab"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>GitHub</a>
+  </section>
+
+  <main class="side">
+    <p class="demo" id="demo" hidden><b>Demo.</b> No real cube is connected. <a href="?">Leave</a></p>
+
+    <section class="link" aria-label="Connection">
+      <p class="state" role="status"><i aria-hidden="true"></i><span id="state"></span> <small id="saved"></small></p>
+      <button type="button" class="main" id="connect">Connect</button>
+      <button type="button" id="disconnect">Disconnect</button>
+      <button type="button" id="info" aria-label="About the button on the cube, and reset" aria-haspopup="dialog"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><path d="M10 9.2v4.6M10 6.1v.1"/></svg></button>
+      <div class="help" id="help"></div>
+    </section>
+
+    <div class="controls" id="controls" inert>
+      <section class="light" aria-label="Brightness and auto play">
+        <div class="line"><span id="l-level">Brightness</span><div class="levels" id="level" role="radiogroup" aria-labelledby="l-level"></div></div>
+        <label class="line"><span>Auto play</span><input type="checkbox" role="switch" id="auto"></label>
+        <label class="line" id="mix"><span>Shuffle animations</span><input type="checkbox" role="switch" id="shuffle"></label>
+        <label class="line" id="each" for="seconds"><span>Change every <output id="seconds-out"></output> s</span><input type="range" id="seconds" min="5" max="120" step="5"></label>
+      </section>
+
+      <div class="tabs" id="tabs" role="tablist" aria-label="What the cube shows">
+        <button type="button" role="tab" id="tab-0" aria-controls="panel-0">Animations</button><button type="button" role="tab" id="tab-1" aria-controls="panel-1">Messages</button><button type="button" role="tab" id="tab-2" aria-controls="panel-2">Music</button>
+      </div>
+
+      <section id="panel-0" role="tabpanel" aria-labelledby="tab-0">
+        <ol class="list" id="list"></ol>
+        <p class="hint" id="hint" role="status"></p>
+      </section>
+
+      <section id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+        <ol class="list" id="msgs"></ol>
+        <button type="button" id="new">New message</button>
+        <div class="editor" id="editor" hidden>
+          <div class="field">
+            <div id="text" contenteditable="true" role="textbox" aria-label="Message" aria-describedby="text-note" spellcheck="false" autocorrect="off" autocapitalize="characters" enterkeyhint="done" data-empty="Type a message"></div>
+          </div>
+          <p class="note" id="text-note" role="status"></p>
+          <div class="tray" id="tray"></div>
+          <div class="draw" id="draw" hidden>
+            <div class="slices" id="slices" role="radiogroup" aria-label="Slice, from front to back"></div>
+            <div class="grid" id="grid" role="group" aria-label="Dots of this slice"></div>
+            <div class="paints" id="paints" role="radiogroup" aria-label="Colour to draw with"></div>
+            <div class="row"><button type="button" class="main" id="draw-add">Add to message</button><button type="button" id="draw-clear">Clear</button><button type="button" id="draw-close">Close</button></div>
+          </div>
+          <div class="colors" id="colors" role="radiogroup" aria-label="Colour of the letters"></div>
+          <div class="row ends"><div class="steps" id="speed" role="radiogroup" aria-label="Speed"></div><button type="button" id="remove">Delete</button><button type="button" class="main" id="done">Done</button></div>
+        </div>
+      </section>
+
+      <section id="panel-2" class="music" role="tabpanel" aria-labelledby="tab-2" hidden>
+        <canvas id="bars" aria-hidden="true"></canvas>
+        <p id="heard" role="status"></p>
+        <button type="button" class="main" id="listen">Start listening</button>
+      </section>
+    </div>
+  </main>
+</div>
+<dialog id="about" aria-labelledby="about-title">
+  <div class="top"><h2 id="about-title">The button on the cube</h2><button type="button" id="about-close" aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+  <dl id="button"></dl>
+  <section id="reset" aria-labelledby="reset-title">
+    <h2 id="reset-title">Reset</h2>
+    <p>Puts back the original messages, order and settings.</p>
+    <button type="button" id="reset-ask">Reset the cube</button>
+    <div class="row" id="reset-sure" hidden><button type="button" class="main" id="reset-yes">Yes, reset</button><button type="button" id="reset-no">Keep everything</button></div>
+  </section>
+</dialog>
+<p class="unseen" id="say" role="status"></p>
+<noscript><p style="padding:1em">This page needs JavaScript to talk to the cube.</p></noscript>
+<script src="js/protocol.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/message.js"></script>
+<script src="js/model.js"></script>
+<script src="js/view.js"></script>
+<script src="js/serial.js"></script>
+<script src="js/webusb.js"></script>
+<script src="js/simcube.js"></script>
+<script src="js/controller.js"></script>
+<script src="js/music.js"></script>
+<script src="js/help.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.stl binary
+*.f3d binary
+*.step -text -diff
+*.woff2 binary
+docs/** linguist-documentation=false
